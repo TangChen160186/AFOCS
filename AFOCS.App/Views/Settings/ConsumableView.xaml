@@ -1,0 +1,299 @@
+<UserControl x:Class="AFOCS.App.Views.Settings.ConsumableView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:cal="http://www.caliburnproject.org"
+             HorizontalAlignment="Stretch"
+             IsTabStop="False">
+    <UserControl.Resources>
+        <SolidColorBrush x:Key="SectionBg" Color="#FFF3F4F6" />
+        <SolidColorBrush x:Key="LabelFg" Color="#FF6B7280" />
+        <Style x:Key="FieldTextBox" TargetType="TextBox">
+            <Setter Property="Height" Value="24" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="{StaticResource LabelFg}" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+        <Style x:Key="ResetButton" TargetType="Button">
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Padding" Value="8,0" />
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel Margin="0,5">
+        <!-- 左工位 -->
+        <Border Background="{StaticResource SectionBg}" CornerRadius="4" Padding="10,8" Margin="0,0,0,10">
+            <StackPanel>
+                <TextBlock Text="左工位" FontWeight="Bold" Margin="0,0,0,8" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="10" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="10" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Grid.Column="0">
+                        <TextBlock Text="左加电座序列号" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding LeftSocketSerialNumber, UpdateSourceTrigger=PropertyChanged}">
+                            <TextBox.Style>
+                                <Style TargetType="TextBox" BasedOn="{StaticResource FieldTextBox}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding LeftSocketSerialNumberValid}" Value="False">
+                                            <Setter Property="BorderBrush" Value="#D32F2F" />
+                                            <Setter Property="BorderThickness" Value="1" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBox.Style>
+                        </TextBox>
+                    </StackPanel>
+                    <StackPanel Grid.Row="0" Grid.Column="2">
+                        <TextBlock Text="左加电次数(插座)" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding LeftSocketPowerOnCount, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource FieldTextBox}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="0" Grid.Column="4">
+                        <TextBlock Text="左加电最大次数(插座)" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding LeftSocketMaxPowerOnCount, UpdateSourceTrigger=PropertyChanged}"
+                                 IsEnabled="{Binding CanConfigureAdvanced}"
+                                 Style="{StaticResource FieldTextBox}" />
+                    </StackPanel>
+                    <Button Grid.Row="0" Grid.Column="6" Content="次数清零"
+                            VerticalAlignment="Bottom" Style="{StaticResource ResetButton}"
+                            cal:Message.Attach="ResetLeftSocketCount" />
+
+                    <!-- 光纤1（跳线1） -->
+                    <StackPanel Grid.Row="2" Grid.Column="0">
+                        <TextBlock Text="左光纤1序列号" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding LeftFiber1SerialNumber, UpdateSourceTrigger=PropertyChanged}">
+                            <TextBox.Style>
+                                <Style TargetType="TextBox" BasedOn="{StaticResource FieldTextBox}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding LeftFiber1SerialNumberValid}" Value="False">
+                                            <Setter Property="BorderBrush" Value="#D32F2F" />
+                                            <Setter Property="BorderThickness" Value="1" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBox.Style>
+                        </TextBox>
+                    </StackPanel>
+                    <StackPanel Grid.Row="2" Grid.Column="2">
+                        <TextBlock Text="左插拔次数(光纤1)" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding LeftFiber1InsertCount, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource FieldTextBox}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="2" Grid.Column="4">
+                        <TextBlock Text="左插拔最大次数(光纤1)" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding LeftFiber1MaxInsertCount, UpdateSourceTrigger=PropertyChanged}"
+                                 IsEnabled="{Binding CanConfigureAdvanced}"
+                                 Style="{StaticResource FieldTextBox}" />
+                    </StackPanel>
+                    <Button Grid.Row="2" Grid.Column="6" Content="次数清零"
+                            VerticalAlignment="Bottom" Style="{StaticResource ResetButton}"
+                            cal:Message.Attach="ResetLeftFiber1Count" />
+
+                    <!-- 光纤2（跳线2） -->
+                    <StackPanel Grid.Row="4" Grid.Column="0">
+                        <TextBlock Text="左光纤2序列号" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding LeftFiber2SerialNumber, UpdateSourceTrigger=PropertyChanged}">
+                            <TextBox.Style>
+                                <Style TargetType="TextBox" BasedOn="{StaticResource FieldTextBox}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding LeftFiber2SerialNumberValid}" Value="False">
+                                            <Setter Property="BorderBrush" Value="#D32F2F" />
+                                            <Setter Property="BorderThickness" Value="1" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBox.Style>
+                        </TextBox>
+                    </StackPanel>
+                    <StackPanel Grid.Row="4" Grid.Column="2">
+                        <TextBlock Text="左插拔次数(光纤2)" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding LeftFiber2InsertCount, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource FieldTextBox}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="4" Grid.Column="4">
+                        <TextBlock Text="左插拔最大次数(光纤2)" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding LeftFiber2MaxInsertCount, UpdateSourceTrigger=PropertyChanged}"
+                                 IsEnabled="{Binding CanConfigureAdvanced}"
+                                 Style="{StaticResource FieldTextBox}" />
+                    </StackPanel>
+                    <Button Grid.Row="4" Grid.Column="6" Content="次数清零"
+                            VerticalAlignment="Bottom" Style="{StaticResource ResetButton}"
+                            cal:Message.Attach="ResetLeftFiber2Count" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- 右工位 -->
+        <Border Background="{StaticResource SectionBg}" CornerRadius="4" Padding="10,8" Margin="0,0,0,10">
+            <StackPanel>
+                <TextBlock Text="右工位" FontWeight="Bold" Margin="0,0,0,8" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="10" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="10" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Grid.Column="0">
+                        <TextBlock Text="右加电座序列号" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding RightSocketSerialNumber, UpdateSourceTrigger=PropertyChanged}">
+                            <TextBox.Style>
+                                <Style TargetType="TextBox" BasedOn="{StaticResource FieldTextBox}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding RightSocketSerialNumberValid}" Value="False">
+                                            <Setter Property="BorderBrush" Value="#D32F2F" />
+                                            <Setter Property="BorderThickness" Value="1" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBox.Style>
+                        </TextBox>
+                    </StackPanel>
+                    <StackPanel Grid.Row="0" Grid.Column="2">
+                        <TextBlock Text="右加电次数(插座)" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding RightSocketPowerOnCount, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource FieldTextBox}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="0" Grid.Column="4">
+                        <TextBlock Text="右加电最大次数(插座)" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding RightSocketMaxPowerOnCount, UpdateSourceTrigger=PropertyChanged}"
+                                 IsEnabled="{Binding CanConfigureAdvanced}"
+                                 Style="{StaticResource FieldTextBox}" />
+                    </StackPanel>
+                    <Button Grid.Row="0" Grid.Column="6" Content="次数清零"
+                            VerticalAlignment="Bottom" Style="{StaticResource ResetButton}"
+                            cal:Message.Attach="ResetRightSocketCount" />
+
+                    <!-- 光纤1（跳线1） -->
+                    <StackPanel Grid.Row="2" Grid.Column="0">
+                        <TextBlock Text="右光纤1序列号" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding RightFiber1SerialNumber, UpdateSourceTrigger=PropertyChanged}">
+                            <TextBox.Style>
+                                <Style TargetType="TextBox" BasedOn="{StaticResource FieldTextBox}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding RightFiber1SerialNumberValid}" Value="False">
+                                            <Setter Property="BorderBrush" Value="#D32F2F" />
+                                            <Setter Property="BorderThickness" Value="1" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBox.Style>
+                        </TextBox>
+                    </StackPanel>
+                    <StackPanel Grid.Row="2" Grid.Column="2">
+                        <TextBlock Text="右插拔次数(光纤1)" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding RightFiber1InsertCount, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource FieldTextBox}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="2" Grid.Column="4">
+                        <TextBlock Text="右插拔最大次数(光纤1)" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding RightFiber1MaxInsertCount, UpdateSourceTrigger=PropertyChanged}"
+                                 IsEnabled="{Binding CanConfigureAdvanced}"
+                                 Style="{StaticResource FieldTextBox}" />
+                    </StackPanel>
+                    <Button Grid.Row="2" Grid.Column="6" Content="次数清零"
+                            VerticalAlignment="Bottom" Style="{StaticResource ResetButton}"
+                            cal:Message.Attach="ResetRightFiber1Count" />
+
+                    <!-- 光纤2（跳线2） -->
+                    <StackPanel Grid.Row="4" Grid.Column="0">
+                        <TextBlock Text="右光纤2序列号" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding RightFiber2SerialNumber, UpdateSourceTrigger=PropertyChanged}">
+                            <TextBox.Style>
+                                <Style TargetType="TextBox" BasedOn="{StaticResource FieldTextBox}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding RightFiber2SerialNumberValid}" Value="False">
+                                            <Setter Property="BorderBrush" Value="#D32F2F" />
+                                            <Setter Property="BorderThickness" Value="1" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBox.Style>
+                        </TextBox>
+                    </StackPanel>
+                    <StackPanel Grid.Row="4" Grid.Column="2">
+                        <TextBlock Text="右插拔次数(光纤2)" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding RightFiber2InsertCount, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource FieldTextBox}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="4" Grid.Column="4">
+                        <TextBlock Text="右插拔最大次数(光纤2)" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding RightFiber2MaxInsertCount, UpdateSourceTrigger=PropertyChanged}"
+                                 IsEnabled="{Binding CanConfigureAdvanced}"
+                                 Style="{StaticResource FieldTextBox}" />
+                    </StackPanel>
+                    <Button Grid.Row="4" Grid.Column="6" Content="次数清零"
+                            VerticalAlignment="Bottom" Style="{StaticResource ResetButton}"
+                            cal:Message.Attach="ResetRightFiber2Count" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- 通用 -->
+        <Border Background="{StaticResource SectionBg}" CornerRadius="4" Padding="10,8">
+            <StackPanel IsEnabled="{Binding CanConfigureAdvanced}">
+                <TextBlock Text="通用" FontWeight="Bold" Margin="0,0,0,8" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="光纤SN首字母" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding FiberSnPrefix, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource FieldTextBox}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="光纤SN长度" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding FiberSnLength, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource FieldTextBox}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="加电座SN首字母" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding SocketSnPrefix, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource FieldTextBox}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="6">
+                        <TextBlock Text="加电座SN长度" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding SocketSnLength, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource FieldTextBox}" />
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+    </StackPanel>
+</UserControl>

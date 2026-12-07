@@ -1,0 +1,86 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows7.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon>..\icon.ico</ApplicationIcon>
+    <Platforms>x64</Platforms>
+      <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Advance\**" />
+    <Compile Remove="Converters\**" />
+    <Compile Remove="ViewModels\Test\**" />
+    <Compile Remove="Views\DeviceConfig\**" />
+    <Compile Remove="Views\Test\**" />
+    <EmbeddedResource Remove="Advance\**" />
+    <EmbeddedResource Remove="Converters\**" />
+    <EmbeddedResource Remove="ViewModels\Test\**" />
+    <EmbeddedResource Remove="Views\DeviceConfig\**" />
+    <EmbeddedResource Remove="Views\Test\**" />
+    <None Remove="Advance\**" />
+    <None Remove="Converters\**" />
+    <None Remove="ViewModels\Test\**" />
+    <None Remove="Views\DeviceConfig\**" />
+    <None Remove="Views\Test\**" />
+    <Page Remove="Advance\**" />
+    <Page Remove="Converters\**" />
+    <Page Remove="ViewModels\Test\**" />
+    <Page Remove="Views\DeviceConfig\**" />
+    <Page Remove="Views\Test\**" />
+  </ItemGroup>
+    <ItemGroup>
+        <ApplicationDefinition Remove="App.xaml" />
+        <PackageReference Include="Agito.AAComm" />
+        <PackageReference Include="Caliburn.Micro" />
+        <PackageReference Include="gong-wpf-dragdrop" />
+        <PackageReference Include="MahApps.Metro" />
+        <PackageReference Include="Serilog" />
+        <PackageReference Include="Serilog.Sinks.Console" />
+        <PackageReference Include="ScottPlot" />
+        <PackageReference Include="ScottPlot.WPF" />
+
+        <Page Include="App.xaml" />
+    </ItemGroup>
+    <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|x64' ">
+        <OutputPath>$(MainOutput)\</OutputPath>
+        <WarningLevel>3</WarningLevel>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    </PropertyGroup>
+
+    <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|x64' ">
+        <OutputPath>$(MainOutput)\</OutputPath>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+        <SelfContained>true</SelfContained>
+        <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\AFOCS.Communication\AFOCS.Communication.csproj" />
+      <ProjectReference Include="..\AFOCS.Devices\AFOCS.Devices.csproj" />
+      <ProjectReference Include="..\AFOCS.Framework\AFOCS.Framework.csproj" />
+      <ProjectReference Include="..\AFOCS.Infrastructure\AFOCS.Infrastructure.csproj" />
+        <ProjectReference Include="..\AFOCS.FlowNodeEditor\AFOCS.FlowNodeEditor.csproj" />
+        <ProjectReference Include="..\AFOCS.VisionEditor\AFOCS.VisionEditor.csproj" />
+        <ProjectReference Include="..\ISPBoard\ISPBoard.vcxproj" />
+    </ItemGroup>
+    <ItemGroup>
+      <Reference Include="halcondotnet">
+        <HintPath>..\Vendor\HalconDll\halcondotnet.dll</HintPath>
+      </Reference>
+      <Reference Include="hdevenginedotnet">
+        <HintPath>..\Vendor\HalconDll\hdevenginedotnet.dll</HintPath>
+      </Reference>
+      <Reference Include="MvCameraControl.Net">
+        <HintPath>..\Vendor\Camera\win64\MvCameraControl.Net.dll</HintPath>
+      </Reference>
+    </ItemGroup>
+    <ItemGroup>
+      <Folder Include="Commands\" />
+    </ItemGroup>
+</Project>

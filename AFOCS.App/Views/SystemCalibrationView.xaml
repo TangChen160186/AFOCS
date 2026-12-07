@@ -1,0 +1,41 @@
+<Window x:Class="AFOCS.App.Views.SystemCalibrationView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:cal="http://www.caliburnproject.org"
+        xmlns:vm="clr-namespace:AFOCS.App.ViewModels"
+        xmlns:infrastructure="clr-namespace:AFOCS.Infrastructure;assembly=AFOCS.Infrastructure"
+        xmlns:converter="clr-namespace:AFOCS.App.Converter"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:SystemCalibrationViewModel}"
+        Title="系统校准"
+        Width="680" Height="760" MinWidth="600" MinHeight="520"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource EnvironmentWindowBackground}">
+
+    <Window.Resources>
+        <converter:EnumToCollectionConverter x:Key="EnumToCollection"/>
+    </Window.Resources>
+
+    <DockPanel>
+        <!-- 顶栏：工位选择 -->
+        <Border DockPanel.Dock="Top" Padding="10,8" Margin="8,8,8,0"
+                Background="{DynamicResource MenuPopupDefaultBackground}"
+                BorderBrush="{DynamicResource MenuPopupDefaultBorder}" BorderThickness="1" CornerRadius="4">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="工位" VerticalAlignment="Center" Margin="0,0,8,0"
+                           Foreground="{DynamicResource EnvironmentWindowText}"/>
+                <ComboBox Width="140" Height="26"
+                          ItemsSource="{Binding Converter={StaticResource EnumToCollection}, ConverterParameter={x:Type infrastructure:WorkPos}}"
+                          DisplayMemberPath="Description"
+                          SelectedValuePath="Value"
+                          SelectedValue="{Binding SelectedStation}"/>
+            </StackPanel>
+        </Border>
+
+        <!-- 当前工位的插损补偿编辑器 -->
+        <ContentControl Margin="8" cal:View.Model="{Binding CurrentSettings}"/>
+    </DockPanel>
+</Window>

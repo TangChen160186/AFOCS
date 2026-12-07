@@ -1,0 +1,119 @@
+<mah:MetroWindow x:Class="AFOCS.App.Views.SplashScreenView"
+                      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                      xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+                      mc:Ignorable="d"
+                      Height="600" 
+                      Width="800" 
+                      ResizeMode="NoResize"
+                      Background="#F8F9FA">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <SolidColorBrush x:Key="PrimaryColor" Color="#3B82F6"/>
+            <SolidColorBrush x:Key="SuccessColor" Color="#10B981"/>
+            <SolidColorBrush x:Key="ErrorColor" Color="#EF4444"/>
+            <SolidColorBrush x:Key="TextColor" Color="#374151"/>
+            <SolidColorBrush x:Key="SubTextColor" Color="#6B7280"/>
+        </ResourceDictionary>
+
+    </Window.Resources>
+  
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" 
+                   Text="{Binding DisplayName}" 
+                   FontSize="20" 
+                   FontWeight="Bold" 
+                   Foreground="{StaticResource TextColor}" 
+                   Margin="0 0 0 16"/>
+
+        <ScrollViewer x:Name="LogScrollViewer" Grid.Row="1" Margin="0 0 0 16" VerticalScrollBarVisibility="Hidden">
+            <ItemsControl ItemsSource="{Binding LogMessages}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border BorderBrush="#E5E7EB" BorderThickness="0 0 0 1" Padding="0 8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            
+                            <TextBlock Grid.Column="0" 
+                                       Text="{Binding Time}" 
+                                       FontSize="11" 
+                                       Foreground="{StaticResource SubTextColor}" 
+                                       Margin="0 0 12 0"/>
+                            
+                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                <TextBlock FontSize="14" FontWeight="Bold" Margin="0 0 8 0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Type}" Value="Success">
+                                                    <Setter Property="Text" Value="✓"/>
+                                                    <Setter Property="Foreground" Value="{StaticResource SuccessColor}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Type}" Value="Error">
+                                                    <Setter Property="Text" Value="✗"/>
+                                                    <Setter Property="Foreground" Value="{StaticResource ErrorColor}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Type}" Value="Warning">
+                                                    <Setter Property="Text" Value="⚠"/>
+                                                    <Setter Property="Foreground" Value="#F59E0B"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Type}" Value="Info">
+                                                    <Setter Property="Text" Value="◐"/>
+                                                    <Setter Property="Foreground" Value="{StaticResource PrimaryColor}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                
+                                <TextBlock Text="{Binding Message}" FontSize="12">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{StaticResource TextColor}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Type}" Value="Success">
+                                                    <Setter Property="Foreground" Value="{StaticResource SuccessColor}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Type}" Value="Error">
+                                                    <Setter Property="Foreground" Value="{StaticResource ErrorColor}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Type}" Value="Warning">
+                                                    <Setter Property="Foreground" Value="#F59E0B"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center">
+            <mah:ProgressRing IsActive="{Binding IsLoading}" 
+                            Width="20" 
+                            Height="20" 
+                            Foreground="{StaticResource PrimaryColor}" 
+                            Margin="0 0 8 0"/>
+            <TextBlock Text="{Binding CurrentStatus}" 
+                      FontSize="12" 
+                      Foreground="{StaticResource SubTextColor}" 
+                      VerticalAlignment="Center"/>
+        </StackPanel>
+    </Grid>
+</mah:MetroWindow>

@@ -1,0 +1,15 @@
+<Project>
+  <PropertyGroup>
+    <Configuration Condition="'$(Configuration)' == ''">Release</Configuration>
+    <Platform Condition="'$(Platform)' == ''">x64</Platform>
+    <SolutionFile>$(MSBuildThisFileDirectory)AFOCS.slnx</SolutionFile>
+  </PropertyGroup>
+
+  <Target Name="Restore">
+    <MSBuild Projects="$(SolutionFile)" Targets="Restore" Properties="Configuration=$(Configuration);Platform=$(Platform)" />
+  </Target>
+
+  <Target Name="Build" DependsOnTargets="Restore">
+    <MSBuild Projects="$(SolutionFile)" Targets="Build" Properties="Configuration=$(Configuration);Platform=$(Platform)" />
+  </Target>
+</Project>

@@ -1,0 +1,22 @@
+<!--
+    This file is imported by any project that imports Microsoft.Common.props
+-->
+<Project>
+    <PropertyGroup>
+        <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
+        <SolutionDirectory>$([System.IO.Path]::GetDirectoryName('$(DirectoryBuildPropsPath)'))</SolutionDirectory>
+        <MainOutput Condition="'$(Configuration)' == 'Debug'">$(SolutionDirectory)\AFOCS.App\bin\Debug</MainOutput>
+        <MainOutput Condition="'$(Configuration)' == 'Release'">$(SolutionDirectory)\AFOCS.App\bin\Release</MainOutput>
+        <!-- 编译优化：Debug 关闭，Release 开启 -->
+        <Optimize Condition="'$(Configuration)' == 'Debug'">false</Optimize>
+        <Optimize Condition="'$(Configuration)' == 'Release'">true</Optimize>
+        <!--<PluginOutput>$(MainOutput)\Plugins</PluginOutput>
+        <Obfuscate Condition="'$(Configuration)' != 'Debug'">true</Obfuscate>-->
+    </PropertyGroup>
+
+
+    <PropertyGroup>
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    </PropertyGroup>
+    
+</Project>

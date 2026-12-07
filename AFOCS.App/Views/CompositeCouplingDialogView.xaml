@@ -1,0 +1,415 @@
+<Window x:Class="AFOCS.App.Views.CompositeCouplingDialogView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:cal="http://caliburnmicro.com"
+        xmlns:vm="clr-namespace:AFOCS.App.ViewModels"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:CompositeCouplingDialogViewModel}"
+        Title="{Binding DisplayName}"
+        Width="540" Height="560"
+        MinWidth="520" MinHeight="540"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="#F3F3F3">
+
+    <Window.Resources>
+        <!-- ===== 颜色 ===== -->
+        <SolidColorBrush x:Key="AccentBrush" Color="#0078D4" />
+        <SolidColorBrush x:Key="CardBg" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="CardBorder" Color="#E0E0E0" />
+        <SolidColorBrush x:Key="TextPrimary" Color="#1A1A1A" />
+        <SolidColorBrush x:Key="TextSecondary" Color="#888888" />
+        <SolidColorBrush x:Key="TextMuted" Color="#B0B0B0" />
+        <SolidColorBrush x:Key="SuccessBrush" Color="#16A34A" />
+        <SolidColorBrush x:Key="DangerBrush" Color="#DC2626" />
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <!-- ===== D-Pad 方向按钮 ===== -->
+        <Style x:Key="DPadBtn" TargetType="Button">
+            <Setter Property="Width" Value="30"/>
+            <Setter Property="Height" Value="27"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="3" Padding="0">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Opacity" Value="0.8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ===== 底部操作按钮 ===== -->
+        <Style x:Key="ActionButton" TargetType="Button">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Width" Value="140"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}"
+                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ===== 状态栏 ===== -->
+        <Border Grid.Row="0" Background="{StaticResource CardBg}"
+                BorderBrush="{StaticResource CardBorder}" BorderThickness="1"
+                CornerRadius="8" Padding="10,6" Margin="0,0,0,6">
+            <StackPanel Orientation="Horizontal">
+                <ProgressBar Width="80" Height="5" IsIndeterminate="True" Margin="0,0,8,0"
+                             Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"
+                             VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding StatusText}" FontSize="11" FontWeight="SemiBold"
+                           Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+
+        <!-- ===== 步长 ===== -->
+        <Border Grid.Row="1" Background="{StaticResource CardBg}"
+                BorderBrush="{StaticResource CardBorder}" BorderThickness="1"
+                CornerRadius="8" Padding="10,6" Margin="0,0,0,6">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="旋转:" FontSize="11" Foreground="{StaticResource TextSecondary}"
+                           VerticalAlignment="Center" Margin="0,0,4,0"/>
+                <TextBox Text="{Binding RotationJogStep, UpdateSourceTrigger=PropertyChanged}"
+                         Width="48" Height="24" FontSize="11"
+                         VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                         Margin="0,0,12,0" BorderBrush="#D0D0D0"/>
+                <TextBlock Text="Ak:" FontSize="11" Foreground="{StaticResource TextSecondary}"
+                           VerticalAlignment="Center" Margin="0,0,4,0"/>
+                <TextBox Text="{Binding AkribisJogStep, UpdateSourceTrigger=PropertyChanged}"
+                         Width="100" Height="24" FontSize="11"
+                         VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                         BorderBrush="#D0D0D0"/>
+            </StackPanel>
+        </Border>
+
+        <!-- ===== D-Pad 两列布局 ===== -->
+        <Grid Grid.Row="2" Margin="0,0,0,6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="6"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- ===== 左列 ===== -->
+            <StackPanel Grid.Column="0">
+
+                <!-- 1. 左耦合旋转轴 D-Pad -->
+                <Border Background="{StaticResource CardBg}"
+                        BorderBrush="{StaticResource CardBorder}" BorderThickness="1"
+                        CornerRadius="8" Padding="10,8" Margin="0,0,0,6">
+                    <StackPanel>
+                        <TextBlock Text="左耦合旋转轴（总线）" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextPrimary}" Margin="0,0,0,2"/>
+
+                        <Grid HorizontalAlignment="Center" Margin="0,2,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- 当前位置（竖排） -->
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,14,0"
+                                        Visibility="{Binding HasLeftRotPos, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{Binding LeftRotPosXText}" FontSize="10"
+                                           Foreground="{StaticResource TextMuted}" Margin="0,0,0,1"/>
+                                <TextBlock Text="{Binding LeftRotPosYText}" FontSize="10"
+                                           Foreground="{StaticResource TextMuted}" Margin="0,0,0,1"/>
+                                <TextBlock Text="{Binding LeftRotPosZText}" FontSize="10"
+                                           Foreground="{StaticResource TextMuted}"/>
+                            </StackPanel>
+
+                            <!-- 十字（XY） -->
+                            <Grid Grid.Column="1">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="27"/>
+                                    <RowDefinition Height="27"/>
+                                    <RowDefinition Height="27"/>
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="30"/>
+                                    <ColumnDefinition Width="30"/>
+                                    <ColumnDefinition Width="30"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Button Grid.Row="0" Grid.Column="1" cal:Message.Attach="JogLeftRot('Y', 1)"
+                                        Content="▲" Style="{StaticResource DPadBtn}" Background="#3498DB"/>
+                                <Button Grid.Row="1" Grid.Column="0" cal:Message.Attach="JogLeftRot('X', -1)"
+                                        Content="◀" Style="{StaticResource DPadBtn}" Background="#E74C3C"/>
+                                <Button Grid.Row="1" Grid.Column="1"
+                                        Content="●" Style="{StaticResource DPadBtn}" Background="#BDC3C7" IsEnabled="False"/>
+                                <Button Grid.Row="1" Grid.Column="2" cal:Message.Attach="JogLeftRot('X', 1)"
+                                        Content="▶" Style="{StaticResource DPadBtn}" Background="#27AE60"/>
+                                <Button Grid.Row="2" Grid.Column="1" cal:Message.Attach="JogLeftRot('Y', -1)"
+                                        Content="▼" Style="{StaticResource DPadBtn}" Background="#E67E22"/>
+                            </Grid>
+
+                            <!-- Z 竖排 -->
+                            <StackPanel Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center">
+                                <Button cal:Message.Attach="JogLeftRot('Z', 1)" Content="Z+"
+                                        Style="{StaticResource DPadBtn}" Background="#2ECC71"/>
+                                <Button cal:Message.Attach="JogLeftRot('Z', -1)" Content="Z−"
+                                        Style="{StaticResource DPadBtn}" Background="#95A5A6"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 2. 右耦合旋转轴 D-Pad -->
+                <Border Background="{StaticResource CardBg}"
+                        BorderBrush="{StaticResource CardBorder}" BorderThickness="1"
+                        CornerRadius="8" Padding="10,8" Margin="0,0,0,6">
+                    <StackPanel>
+                        <TextBlock Text="右耦合旋转轴（总线）" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextPrimary}" Margin="0,0,0,2"/>
+
+                        <Grid HorizontalAlignment="Center" Margin="0,2,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- 当前位置（竖排） -->
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,14,0"
+                                        Visibility="{Binding HasRightRotPos, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{Binding RightRotPosXText}" FontSize="10"
+                                           Foreground="{StaticResource TextMuted}" Margin="0,0,0,1"/>
+                                <TextBlock Text="{Binding RightRotPosYText}" FontSize="10"
+                                           Foreground="{StaticResource TextMuted}" Margin="0,0,0,1"/>
+                                <TextBlock Text="{Binding RightRotPosZText}" FontSize="10"
+                                           Foreground="{StaticResource TextMuted}"/>
+                            </StackPanel>
+
+                            <!-- 十字（XY） -->
+                            <Grid Grid.Column="1">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="27"/>
+                                    <RowDefinition Height="27"/>
+                                    <RowDefinition Height="27"/>
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="30"/>
+                                    <ColumnDefinition Width="30"/>
+                                    <ColumnDefinition Width="30"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Button Grid.Row="0" Grid.Column="1" cal:Message.Attach="JogRightRot('Y', 1)"
+                                        Content="▲" Style="{StaticResource DPadBtn}" Background="#3498DB"/>
+                                <Button Grid.Row="1" Grid.Column="0" cal:Message.Attach="JogRightRot('X', -1)"
+                                        Content="◀" Style="{StaticResource DPadBtn}" Background="#E74C3C"/>
+                                <Button Grid.Row="1" Grid.Column="1"
+                                        Content="●" Style="{StaticResource DPadBtn}" Background="#BDC3C7" IsEnabled="False"/>
+                                <Button Grid.Row="1" Grid.Column="2" cal:Message.Attach="JogRightRot('X', 1)"
+                                        Content="▶" Style="{StaticResource DPadBtn}" Background="#27AE60"/>
+                                <Button Grid.Row="2" Grid.Column="1" cal:Message.Attach="JogRightRot('Y', -1)"
+                                        Content="▼" Style="{StaticResource DPadBtn}" Background="#E67E22"/>
+                            </Grid>
+
+                            <!-- Z 竖排 -->
+                            <StackPanel Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center">
+                                <Button cal:Message.Attach="JogRightRot('Z', 1)" Content="Z+"
+                                        Style="{StaticResource DPadBtn}" Background="#2ECC71"/>
+                                <Button cal:Message.Attach="JogRightRot('Z', -1)" Content="Z−"
+                                        Style="{StaticResource DPadBtn}" Background="#95A5A6"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- ===== 右列 ===== -->
+            <StackPanel Grid.Column="2">
+
+                <!-- 3. 雅克贝斯 L D-Pad -->
+                <Border Background="{StaticResource CardBg}"
+                        BorderBrush="{StaticResource CardBorder}" BorderThickness="1"
+                        CornerRadius="8" Padding="10,8" Margin="0,0,0,6">
+                    <StackPanel>
+                        <TextBlock Text="{Binding AkribisLDisplay}" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextPrimary}" Margin="0,0,0,2"/>
+
+                        <Grid HorizontalAlignment="Center" Margin="0,2,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- 当前位置（竖排） -->
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,14,0"
+                                        Visibility="{Binding HasAkribisLPos, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{Binding AkribisLPosXText}" FontSize="10"
+                                           Foreground="{StaticResource TextMuted}" Margin="0,0,0,1"/>
+                                <TextBlock Text="{Binding AkribisLPosYText}" FontSize="10"
+                                           Foreground="{StaticResource TextMuted}" Margin="0,0,0,1"/>
+                                <TextBlock Text="{Binding AkribisLPosZText}" FontSize="10"
+                                           Foreground="{StaticResource TextMuted}"/>
+                            </StackPanel>
+
+                            <!-- 十字（XY） -->
+                            <Grid Grid.Column="1">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="27"/>
+                                    <RowDefinition Height="27"/>
+                                    <RowDefinition Height="27"/>
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="30"/>
+                                    <ColumnDefinition Width="30"/>
+                                    <ColumnDefinition Width="30"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Button Grid.Row="0" Grid.Column="1" cal:Message.Attach="JogAkribisL('Y', 1)"
+                                        Content="▲" Style="{StaticResource DPadBtn}" Background="#3498DB"/>
+                                <Button Grid.Row="1" Grid.Column="0" cal:Message.Attach="JogAkribisL('X', -1)"
+                                        Content="◀" Style="{StaticResource DPadBtn}" Background="#E74C3C"/>
+                                <Button Grid.Row="1" Grid.Column="1"
+                                        Content="●" Style="{StaticResource DPadBtn}" Background="#BDC3C7" IsEnabled="False"/>
+                                <Button Grid.Row="1" Grid.Column="2" cal:Message.Attach="JogAkribisL('X', 1)"
+                                        Content="▶" Style="{StaticResource DPadBtn}" Background="#27AE60"/>
+                                <Button Grid.Row="2" Grid.Column="1" cal:Message.Attach="JogAkribisL('Y', -1)"
+                                        Content="▼" Style="{StaticResource DPadBtn}" Background="#E67E22"/>
+                            </Grid>
+
+                            <!-- Z 竖排 -->
+                            <StackPanel Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center">
+                                <Button cal:Message.Attach="JogAkribisL('Z', 1)" Content="Z+"
+                                        Style="{StaticResource DPadBtn}" Background="#2ECC71"/>
+                                <Button cal:Message.Attach="JogAkribisL('Z', -1)" Content="Z−"
+                                        Style="{StaticResource DPadBtn}" Background="#95A5A6"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 4. 雅克贝斯 R D-Pad -->
+                <Border Background="{StaticResource CardBg}"
+                        BorderBrush="{StaticResource CardBorder}" BorderThickness="1"
+                        CornerRadius="8" Padding="10,8" Margin="0,0,0,6">
+                    <StackPanel>
+                        <TextBlock Text="{Binding AkribisRDisplay}" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextPrimary}" Margin="0,0,0,2"/>
+
+                        <Grid HorizontalAlignment="Center" Margin="0,2,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- 当前位置（竖排） -->
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,14,0"
+                                        Visibility="{Binding HasAkribisRPos, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{Binding AkribisRPosXText}" FontSize="10"
+                                           Foreground="{StaticResource TextMuted}" Margin="0,0,0,1"/>
+                                <TextBlock Text="{Binding AkribisRPosYText}" FontSize="10"
+                                           Foreground="{StaticResource TextMuted}" Margin="0,0,0,1"/>
+                                <TextBlock Text="{Binding AkribisRPosZText}" FontSize="10"
+                                           Foreground="{StaticResource TextMuted}"/>
+                            </StackPanel>
+
+                            <!-- 十字（XY） -->
+                            <Grid Grid.Column="1">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="27"/>
+                                    <RowDefinition Height="27"/>
+                                    <RowDefinition Height="27"/>
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="30"/>
+                                    <ColumnDefinition Width="30"/>
+                                    <ColumnDefinition Width="30"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Button Grid.Row="0" Grid.Column="1" cal:Message.Attach="JogAkribisR('Y', 1)"
+                                        Content="▲" Style="{StaticResource DPadBtn}" Background="#3498DB"/>
+                                <Button Grid.Row="1" Grid.Column="0" cal:Message.Attach="JogAkribisR('X', -1)"
+                                        Content="◀" Style="{StaticResource DPadBtn}" Background="#E74C3C"/>
+                                <Button Grid.Row="1" Grid.Column="1"
+                                        Content="●" Style="{StaticResource DPadBtn}" Background="#BDC3C7" IsEnabled="False"/>
+                                <Button Grid.Row="1" Grid.Column="2" cal:Message.Attach="JogAkribisR('X', 1)"
+                                        Content="▶" Style="{StaticResource DPadBtn}" Background="#27AE60"/>
+                                <Button Grid.Row="2" Grid.Column="1" cal:Message.Attach="JogAkribisR('Y', -1)"
+                                        Content="▼" Style="{StaticResource DPadBtn}" Background="#E67E22"/>
+                            </Grid>
+
+                            <!-- Z 竖排 -->
+                            <StackPanel Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center">
+                                <Button cal:Message.Attach="JogAkribisR('Z', 1)" Content="Z+"
+                                        Style="{StaticResource DPadBtn}" Background="#2ECC71"/>
+                                <Button cal:Message.Attach="JogAkribisR('Z', -1)" Content="Z−"
+                                        Style="{StaticResource DPadBtn}" Background="#95A5A6"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- 运动中遮罩：运动未完成前拦截所有 D-Pad 按钮点击 -->
+            <Border Background="Transparent"
+                    Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"/>
+        </Grid>
+
+        <!-- ===== 底部按钮 ===== -->
+        <Border Grid.Row="3" Background="{StaticResource CardBg}"
+                BorderBrush="{StaticResource CardBorder}" BorderThickness="1"
+                CornerRadius="8" Padding="10,8">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <Button cal:Message.Attach="SingleAxisCoupling()" Content="单轴耦合"
+                        Style="{StaticResource ActionButton}" Background="#8E44AD"
+                        Margin="0,0,16,0"
+                        IsEnabled="{Binding CanJog}"
+                        Visibility="{Binding HasSingleAxisCoupling, Converter={StaticResource BoolToVis}}"/>
+                <Button cal:Message.Attach="Continue()" Content="继续执行"
+                        Style="{StaticResource ActionButton}" Background="{StaticResource SuccessBrush}"
+                        Margin="0,0,16,0"
+                        IsEnabled="{Binding CanJog}"/>
+                <Button cal:Message.Attach="Discard()" Content="抛料"
+                        Style="{StaticResource ActionButton}" Background="{StaticResource DangerBrush}"
+                        IsEnabled="{Binding CanJog}"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

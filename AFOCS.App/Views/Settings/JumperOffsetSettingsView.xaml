@@ -1,0 +1,147 @@
+<UserControl x:Class="AFOCS.App.Views.Settings.JumperOffsetSettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:cal="http://www.caliburnproject.org"
+             xmlns:settings="clr-namespace:AFOCS.App.ViewModels.Settings"
+             mc:Ignorable="d"
+             d:DesignHeight="600" d:DesignWidth="560"
+             d:DataContext="{d:DesignInstance settings:JumperOffsetSettingsViewModel}">
+    <DockPanel>
+        <!-- 顶栏 -->
+        <Border DockPanel.Dock="Top" Padding="8,6" Background="#F9FAFB"
+                BorderBrush="#E5E7EB" BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <TextBlock Text="跳线偏移配置（offset = 产品发光功率 − 跳线实际功率）"
+                               FontSize="12" Foreground="#6B7280" />
+                    <TextBlock Text="{Binding StatusMessage}" FontSize="11" Foreground="#2E9E5B"
+                               TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Content="添加槽位" cal:Message.Attach="AddSlot"
+                            Width="70" Height="24" FontSize="11" />
+                    <Button Content="保存" cal:Message.Attach="ApplyChanges"
+                            Width="56" Height="24" FontSize="11" Margin="4,0,0,0" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 槽位列表 -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="8">
+                <ItemsControl ItemsSource="{Binding Slots}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="4"
+                                    Padding="8" Margin="0,0,0,8">
+                                <StackPanel>
+                                    <!-- 槽位头 -->
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="60" />
+                                            <ColumnDefinition Width="100" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="槽位" VerticalAlignment="Center"
+                                                   FontSize="12" FontWeight="Bold" Margin="0,0,4,0" />
+                                        <TextBox Grid.Column="1" Width="50" Height="22" FontSize="11"
+                                                 Text="{Binding SlotNumber, UpdateSourceTrigger=PropertyChanged}" />
+                                        <ComboBox Grid.Column="2" Width="70" Height="22" FontSize="11"
+                                                  SelectedIndex="{Binding TypeIndex}">
+                                            <ComboBoxItem Content="TX" />
+                                            <ComboBoxItem Content="RX" />
+                                            <ComboBoxItem Content="光源" />
+                                        </ComboBox>
+                                        <StackPanel Grid.Column="4" Orientation="Horizontal">
+                                            <Button Content="添加通道" cal:Message.Attach="AddChannel"
+                                                    Width="70" Height="22" FontSize="11" />
+                                            <Button Content="删除" cal:Message.Attach="Remove"
+                                                    Width="50" Height="22" FontSize="11" Margin="4,0,0,0" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- 通道表头 -->
+                                    <Grid Margin="0,0,0,2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="60" />
+                                            <ColumnDefinition Width="60" />
+                                            <ColumnDefinition Width="90" />
+                                            <ColumnDefinition Width="90" />
+                                            <ColumnDefinition Width="90" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="通道" FontSize="10" Foreground="#6B7280" />
+                                        <TextBlock Grid.Column="1" Text="光开关组" FontSize="10" Foreground="#6B7280" />
+                                        <TextBlock Grid.Column="2" Text="产品发光功率(dBm)" FontSize="10" Foreground="#6B7280">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding TypeIndex}" Value="2">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <TextBlock Grid.Column="3" Text="跳线1功率(dBm)" FontSize="10" Foreground="#6B7280" />
+                                        <TextBlock Grid.Column="4" Text="跳线2功率(dBm)" FontSize="10" Foreground="#6B7280" />
+                                        <TextBlock Grid.Column="5" Text="操作" FontSize="10" Foreground="#6B7280" />
+                                    </Grid>
+
+                                    <!-- 通道列表 -->
+                                    <ItemsControl ItemsSource="{Binding Channels}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,2,0,0">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="60" />
+                                                        <ColumnDefinition Width="60" />
+                                                        <ColumnDefinition Width="90" />
+                                                        <ColumnDefinition Width="90" />
+                                                        <ColumnDefinition Width="90" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBox Width="50" Height="20" FontSize="11"
+                                                             Text="{Binding ChannelNumber, UpdateSourceTrigger=PropertyChanged}" />
+                                                    <TextBox Grid.Column="1" Width="50" Height="20" FontSize="11"
+                                                             Text="{Binding OpticalSwitchGroup, UpdateSourceTrigger=PropertyChanged}" />
+                                                    <TextBox Grid.Column="2" Width="80" Height="20" FontSize="11"
+                                                             Text="{Binding ProductPower, UpdateSourceTrigger=PropertyChanged}">
+                                                        <TextBox.Style>
+                                                            <Style TargetType="TextBox">
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsLightSource}" Value="True">
+                                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBox.Style>
+                                                    </TextBox>
+                                                    <TextBox Grid.Column="3" Width="80" Height="20" FontSize="11"
+                                                             Text="{Binding Jumper1Power, UpdateSourceTrigger=PropertyChanged}" />
+                                                    <TextBox Grid.Column="4" Width="80" Height="20" FontSize="11"
+                                                             Text="{Binding Jumper2Power, UpdateSourceTrigger=PropertyChanged}" />
+                                                    <Button Grid.Column="5" Content="删除" cal:Message.Attach="Remove"
+                                                            Width="50" Height="20" FontSize="11"
+                                                            HorizontalAlignment="Left" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

@@ -1,0 +1,6 @@
+LIBRARY ISPBoard
+EXPORTS
+    IspInterfaceInitialEx_c
+    IspDutReadWriteEx
+    IspFormularCalc
+    IspDutHeaterScanEx

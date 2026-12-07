@@ -1,0 +1,235 @@
+<UserControl x:Class="AFOCS.App.Views.GlobalVariableToolView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:cal="http://caliburnmicro.com"
+             xmlns:vm="clr-namespace:AFOCS.App.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:GlobalVariableToolViewModel}"
+             Background="#F5F6F8">
+
+    <UserControl.Resources>
+        <!-- 主色按钮：扁平、圆角、悬停/按下渐变 -->
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="#007ACC" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#1C97EA" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#005A9E" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border" Property="Background" Value="#A8C6E0" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 描边按钮：用于删除等危险但次要的操作 -->
+        <Style x:Key="OutlineButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#D64545" />
+            <Setter Property="BorderBrush" Value="#D64545" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#FDEDED" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#FADDDD" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 扁平输入框：细边框，聚焦主色高亮 -->
+        <Style x:Key="FlatTextBox" TargetType="TextBox">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#D0D4DA" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="8,2" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="border" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="3"
+                                Padding="{TemplateBinding Padding}">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="#007ACC" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 列表行：扁平、无默认高亮、细分隔线 -->
+        <Style x:Key="FlatListViewItem" TargetType="ListViewItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListViewItem">
+                        <Border x:Name="border" Background="Transparent"
+                                BorderBrush="#EFEFEF" BorderThickness="0,0,0,1"
+                                Padding="10,8">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#F2F7FC" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#E3F0FA" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <DockPanel>
+        <!-- 标题区 -->
+        <StackPanel DockPanel.Dock="Top" Margin="16,14,16,10">
+            <TextBlock Text="全局变量" FontSize="16" FontWeight="SemiBold" Foreground="#1B293E" />
+            <TextBlock Text="管理流程间共享的命名变量，左 / 右工位各自持值" FontSize="11" Foreground="#8A8F98" Margin="0,3,0,0" />
+        </StackPanel>
+
+        <!-- 底部：新增变量 -->
+        <Border DockPanel.Dock="Bottom" Margin="16,0,16,14" Background="White"
+                BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="6" Padding="14,12">
+            <StackPanel>
+                <TextBlock Text="新增变量" FontSize="13" FontWeight="SemiBold" Foreground="#1B293E" Margin="0,0,0,10" />
+                <TextBlock Text="变量名" FontSize="11" Foreground="#5B6472" Margin="0,0,0,4" />
+                <TextBox Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}"
+                         Style="{StaticResource FlatTextBox}" Height="32" />
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="左工位值" FontSize="11" Foreground="#5B6472" Margin="0,0,0,4" />
+                        <TextBox Text="{Binding NewLeftValue, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource FlatTextBox}" Height="32" TextAlignment="Right" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="右工位值" FontSize="11" Foreground="#5B6472" Margin="0,0,0,4" />
+                        <TextBox Text="{Binding NewRightValue, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource FlatTextBox}" Height="32" TextAlignment="Right" />
+                    </StackPanel>
+                </Grid>
+                <Grid Margin="0,12,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Button Content="添加" Style="{StaticResource PrimaryButton}"
+                            cal:Message.Attach="Add" Height="32" />
+                    <Button Grid.Column="2" Content="删除选中" Style="{StaticResource OutlineButton}"
+                            cal:Message.Attach="RemoveSelected" Height="32" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- 变量列表 -->
+        <Border Background="White" CornerRadius="6" Margin="16,0"
+                BorderBrush="#E5E7EB" BorderThickness="1">
+            <DockPanel>
+                <!-- 列头：每个变量分别显示左、右两个工位的值 -->
+                <Grid DockPanel.Dock="Top" Margin="10,10,10,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="88" />
+                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition Width="88" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="变量名" FontSize="11" Foreground="#5B6472" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="左工位" FontSize="11" Foreground="#5B6472"
+                               TextAlignment="Right" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="4" Text="右工位" FontSize="11" Foreground="#5B6472"
+                               TextAlignment="Right" VerticalAlignment="Center" />
+                </Grid>
+
+                <ListView ItemsSource="{Binding Items}"
+                          SelectedItem="{Binding SelectedItem}"
+                          ItemContainerStyle="{StaticResource FlatListViewItem}"
+                          Background="Transparent"
+                          BorderThickness="0"
+                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                          ScrollViewer.VerticalScrollBarVisibility="Auto">
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="88" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="88" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                                             Style="{StaticResource FlatTextBox}"
+                                             Height="30" VerticalAlignment="Center" />
+                                    <TextBox Grid.Column="2" Text="{Binding LeftValue, UpdateSourceTrigger=PropertyChanged}"
+                                             Style="{StaticResource FlatTextBox}"
+                                             Height="30" TextAlignment="Right" VerticalAlignment="Center"
+                                             ToolTip="左工位的值" />
+                                    <TextBox Grid.Column="4" Text="{Binding RightValue, UpdateSourceTrigger=PropertyChanged}"
+                                             Style="{StaticResource FlatTextBox}"
+                                             Height="30" TextAlignment="Right" VerticalAlignment="Center"
+                                             ToolTip="右工位的值" />
+                                </Grid>
+                                <TextBlock Text="{Binding Id}"
+                                           FontSize="10" Foreground="#A0A6AE"
+                                           TextTrimming="CharacterEllipsis"
+                                           ToolTip="{Binding Id}"
+                                           Margin="0,4,0,0" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </DockPanel>
+        </Border>
+    </DockPanel>
+</UserControl>

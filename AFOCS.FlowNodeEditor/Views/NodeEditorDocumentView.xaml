@@ -1,0 +1,549 @@
+<UserControl x:Class="AFOCS.FlowNodeEditor.Views.NodeEditorDocumentView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:nodify="clr-namespace:Nodify;assembly=Nodify"
+             xmlns:vm="clr-namespace:AFOCS.FlowNodeEditor.ViewModels"
+             xmlns:models="clr-namespace:AFOCS.FlowNodeEditor.Models"
+             xmlns:local="clr-namespace:AFOCS.FlowNodeEditor.Views"
+             xmlns:conv="clr-namespace:AFOCS.FlowNodeEditor.Converters">
+
+    <UserControl.Resources>
+        <!-- 现代化节点样式资源 -->
+        <SolidColorBrush x:Key="ModernNodeBg" Color="#FF2D2D30" />
+        <SolidColorBrush x:Key="ModernNodeBorder" Color="#FF3F3F46" />
+        <SolidColorBrush x:Key="ModernNodeHeaderBg" Color="#FF007ACC" />
+        <SolidColorBrush x:Key="ModernNodeHeaderText" Color="White" />
+        
+        <!-- 流程端口样式 -->
+        <SolidColorBrush x:Key="ExecConnectorColor" Color="#FFFFD700" />
+        <SolidColorBrush x:Key="ExecConnectorBg" Color="#FFFFD700" />
+        <SolidColorBrush x:Key="ExecConnectorText" Color="White" />
+        
+        <!-- 数据端口样式 -->
+        <SolidColorBrush x:Key="DataConnectorColor" Color="#FF4EC9B0" />
+        <SolidColorBrush x:Key="DataConnectorBg" Color="#FF4EC9B0" />
+        <SolidColorBrush x:Key="DataConnectorText" Color="White" />
+        
+        <SolidColorBrush x:Key="ExecBorderColor" Color="#FFFFD700" />
+        <SolidColorBrush x:Key="CompletedBorderColor" Color="#FF4EC9B0" />
+        <SolidColorBrush x:Key="ErrorBorderColor" Color="#FFFF4040" />
+
+        <conv:StringToVisibilityConverter x:Key="StringToVisibilityConverter" />
+        <!-- 加载遮罩显隐（IsLoading → Visibility） -->
+        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+
+        <!-- 网格背景画笔 -->
+        <Pen x:Key="GridLinePen" Brush="#FF505050" Thickness="1" />
+        <DrawingBrush x:Key="GridBackgroundBrush" TileMode="Tile" Viewport="0,0,20,20" ViewportUnits="Absolute">
+            <DrawingBrush.Drawing>
+                <DrawingGroup>
+                    <GeometryDrawing Brush="#FF3F3F46">
+                        <GeometryDrawing.Geometry>
+                            <RectangleGeometry Rect="0,0,20,20" />
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing Pen="{StaticResource GridLinePen}">
+                        <GeometryDrawing.Geometry>
+                            <LineGeometry StartPoint="0,0" EndPoint="20,0" />
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing Pen="{StaticResource GridLinePen}">
+                        <GeometryDrawing.Geometry>
+                            <LineGeometry StartPoint="0,0" EndPoint="0,20" />
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                </DrawingGroup>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+
+        <!-- 执行中发光效果 -->
+        <DropShadowEffect x:Key="ExecutingGlow" Color="#FFFFCC00"
+                          BlurRadius="30" ShadowDepth="0" Opacity="1" />
+
+        <!-- ItemContainer 样式 -->
+        <Style TargetType="{x:Type nodify:ItemContainer}" x:Key="SelectableContainerStyle">
+            <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
+            <Setter Property="Location" Value="{Binding Location, Mode=TwoWay}" />
+        </Style>
+
+        <!-- 工具栏按钮样式：执行期间（IsEnabled=False）明显变暗，提示不可点击 -->
+        <Style x:Key="ToolbarButtonStyle" TargetType="Button">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Padding" Value="12,4" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.4" />
+                    <Setter Property="Cursor" Value="Arrow" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- 节点边框样式（根据执行状态切换） -->
+        <Style x:Key="NodeBorderStyle" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource ModernNodeBg}" />
+            <Setter Property="BorderBrush" Value="{StaticResource ModernNodeBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="MinWidth" Value="160" />
+            <Setter Property="Margin" Value="2" />
+            <Style.Triggers>
+                <!-- 禁用状态：灰色边框 + 半透明，优先级最高 -->
+                <DataTrigger Binding="{Binding IsEnabled}" Value="False">
+                    <Setter Property="BorderBrush" Value="#FF4A4A4A" />
+                    <Setter Property="BorderThickness" Value="1" />
+                    <Setter Property="Opacity" Value="0.45" />
+                </DataTrigger>
+                <!-- 执行中：金色发光边框 + 动画 -->
+                <DataTrigger Binding="{Binding IsExecuting}" Value="True">
+                    <Setter Property="BorderBrush" Value="{StaticResource ExecBorderColor}" />
+                    <Setter Property="BorderThickness" Value="2" />
+                    <Setter Property="Effect" Value="{StaticResource ExecutingGlow}" />
+                </DataTrigger>
+                <!-- 执行完成：青色边框 -->
+                <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                    <Setter Property="BorderBrush" Value="{StaticResource CompletedBorderColor}" />
+                    <Setter Property="BorderThickness" Value="2" />
+                </DataTrigger>
+                <!-- 执行出错：红色边框 -->
+                <DataTrigger Binding="{Binding HasError}" Value="True">
+                    <Setter Property="BorderBrush" Value="{StaticResource ErrorBorderColor}" />
+                    <Setter Property="BorderThickness" Value="2" />
+                </DataTrigger>
+                <!-- 选中状态：蓝色边框 -->
+                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                    <Setter Property="BorderBrush" Value="#FF007ACC" />
+                    <Setter Property="BorderThickness" Value="2" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <!-- 节点编辑器 -->
+        <Grid Background="{DynamicResource EnvironmentWindowBackground}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- 工具栏 -->
+            <Border Grid.Row="0" Margin="8" Background="#FF3F3F46" Padding="8" CornerRadius="4">
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="执行流程"
+                            Command="{Binding ExecuteCommand}"
+                            Style="{StaticResource ToolbarButtonStyle}"
+                            Background="#FF007ACC" />
+                    <Button Content="从选中节点执行"
+                            Command="{Binding ExecuteFromSelectedNodeCommand}"
+                            Style="{StaticResource ToolbarButtonStyle}"
+                            Background="#FF00B894" />
+                    <Button Content="只执行当前节点"
+                            Command="{Binding ExecuteSingleNodeCommand}"
+                            Style="{StaticResource ToolbarButtonStyle}"
+                            Background="#FFE17E00" />
+
+                    <!-- 分隔线 -->
+                    <Separator Style="{DynamicResource {x:Static ToolBar.SeparatorStyleKey}}"
+                               Margin="4,2" />
+
+                    <!-- 单步调试：执行选中节点并前进到执行前沿中的下一个节点 -->
+                    <Button Content="单步执行"
+                            Command="{Binding StepForwardCommand}"
+                            ToolTip="执行当前选中节点，然后自动选中执行前沿中的下一个节点（支持并行分支与多入口）"
+                            Style="{StaticResource ToolbarButtonStyle}"
+                            Background="#FF2980B9" />
+
+                    <!-- 分隔线 -->
+                    <Separator Style="{DynamicResource {x:Static ToolBar.SeparatorStyleKey}}"
+                               Margin="4,2" />
+
+                    <!-- 取消：停止当前工位所有轴并中止正在运行的执行 -->
+                    <Button Content="取消"
+                            Command="{Binding CancelCommand}"
+                            ToolTip="停止当前工位所有轴，并中止正在运行的流程（流程停在当前步骤）"
+                            Style="{StaticResource ToolbarButtonStyle}"
+                            Background="#FFC0392B" />
+
+                    <!-- 分隔线 -->
+                    <Separator Style="{DynamicResource {x:Static ToolBar.SeparatorStyleKey}}"
+                               Margin="4,2" />
+
+                    <Button Content="适应画布"
+                            Command="{Binding FitToScreenCommand}"
+                            Style="{StaticResource ToolbarButtonStyle}"
+                            Background="#FF6C757D" />
+
+                    <!-- 分隔线 -->
+                    <Separator Style="{DynamicResource {x:Static ToolBar.SeparatorStyleKey}}"
+                               Margin="4,2" />
+
+                    <!-- 全局工位选择器 -->
+                    <TextBlock Text="工位:" VerticalAlignment="Center"
+                               Margin="0,0,4,0" Foreground="#FFE0E0E0" FontSize="12" />
+                    <ComboBox ItemsSource="{Binding WorkPosOptions}"
+                              SelectedValue="{Binding GlobalWorkPos, Mode=TwoWay}"
+                              SelectedValuePath="Value"
+                              DisplayMemberPath="DisplayName"
+                              Width="90"
+                              VerticalAlignment="Center"
+                              VerticalContentAlignment="Center"
+                              FontSize="12" />
+
+                    <TextBlock Text="{Binding ExecutionStatus}"
+                               VerticalAlignment="Center"
+                               Margin="12,0,0,0">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="#FF4EC9B0" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasExecutionError}" Value="True">
+                                        <Setter Property="Foreground" Value="#FFFF5A5A" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+
+            <Grid Grid.Row="1">
+            <nodify:NodifyEditor
+                x:Name="Editor"
+                Background="{StaticResource GridBackgroundBrush}"
+                ItemsSource="{Binding Nodes}"
+                Connections="{Binding Connections}"
+                ItemContainerStyle="{StaticResource SelectableContainerStyle}"
+                ViewportZoom="{Binding ViewportZoom, Mode=TwoWay}"
+                ViewportLocation="{Binding ViewportLocation, Mode=TwoWay}"
+                SelectedConnection="{Binding SelectedConnection, Mode=TwoWay}"
+                ConnectionCompletedCommand="{Binding ConnectionCompletedCommand}"
+                DisconnectConnectorCommand="{Binding DisconnectConnectorCommand}"
+                RemoveConnectionCommand="{Binding RemoveConnectionCommand}"
+                AllowDrop="True"
+                Drop="Editor_OnDrop"
+                Loaded="Editor_OnLoaded">
+
+                <nodify:NodifyEditor.Resources>
+                    <conv:StringToVisibilityConverter x:Key="StringToVisibilityConverter" />
+                    <conv:InvertBoolConverter x:Key="InvertBoolConverter" />
+                    <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+
+                    <!-- 流程输入端口样式 -->
+                    <Style x:Key="ExecInputStyle" TargetType="{x:Type nodify:NodeInput}">
+                        <Setter Property="Header" Value="{Binding DisplayName}" />
+                        <Setter Property="IsConnected" Value="{Binding IsConnected}" />
+                        <Setter Property="Anchor" Value="{Binding Anchor, Mode=OneWayToSource}" />
+                        <Setter Property="Background" Value="{StaticResource ExecConnectorBg}" />
+                        <Setter Property="HeaderTemplate">
+                            <Setter.Value>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}"
+                                               Foreground="{StaticResource ExecConnectorText}"
+                                               FontSize="11"
+                                               Margin="4,0"
+                                               FontWeight="Bold" />
+                                </DataTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                    <!-- 数据输入端口样式 -->
+                    <Style x:Key="DataInputStyle" TargetType="{x:Type nodify:NodeInput}">
+                        <Setter Property="Header" Value="{Binding DisplayName}" />
+                        <Setter Property="IsConnected" Value="{Binding IsConnected}" />
+                        <Setter Property="Anchor" Value="{Binding Anchor, Mode=OneWayToSource}" />
+                        <Setter Property="Background" Value="{StaticResource DataConnectorBg}" />
+                        <Setter Property="HeaderTemplate">
+                            <Setter.Value>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}"
+                                               Foreground="{StaticResource DataConnectorText}"
+                                               FontSize="11"
+                                               Margin="4,0" />
+                                </DataTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                    <!-- 流程输出端口样式 -->
+                    <Style x:Key="ExecOutputStyle" TargetType="{x:Type nodify:NodeOutput}">
+                        <Setter Property="Header" Value="{Binding DisplayName}" />
+                        <Setter Property="IsConnected" Value="{Binding IsConnected}" />
+                        <Setter Property="Anchor" Value="{Binding Anchor, Mode=OneWayToSource}" />
+                        <Setter Property="Background" Value="{StaticResource ExecConnectorBg}" />
+                        <Setter Property="HeaderTemplate">
+                            <Setter.Value>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}"
+                                               Foreground="{StaticResource ExecConnectorText}"
+                                               FontSize="11"
+                                               Margin="4,0"
+                                               FontWeight="Bold" />
+                                </DataTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                    <!-- 数据输出端口样式 -->
+                    <Style x:Key="DataOutputStyle" TargetType="{x:Type nodify:NodeOutput}">
+                        <Setter Property="Header" Value="{Binding DisplayName}" />
+                        <Setter Property="IsConnected" Value="{Binding IsConnected}" />
+                        <Setter Property="Anchor" Value="{Binding Anchor, Mode=OneWayToSource}" />
+                        <Setter Property="Background" Value="{StaticResource DataConnectorBg}" />
+                        <Setter Property="HeaderTemplate">
+                            <Setter.Value>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}"
+                                               Foreground="{StaticResource DataConnectorText}"
+                                               FontSize="11"
+                                               Margin="4,0" />
+                                </DataTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </nodify:NodifyEditor.Resources>
+
+                <!-- ===== 节点 DataTemplate ===== -->
+                <nodify:NodifyEditor.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:NodeViewModel}">
+                        <Border x:Name="NodeBorder"
+                                Style="{StaticResource NodeBorderStyle}"
+                                Visibility="{Binding IsHidden, Converter={StaticResource InvertBoolConverter}}">
+                            <StackPanel>
+                                <Border Background="{StaticResource ModernNodeHeaderBg}"
+                                        CornerRadius="8,8,0,0"
+                                        Padding="12,8"
+                                        PreviewMouseLeftButtonDown="NodeHeader_OnPreviewMouseLeftButtonDown">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}"
+                                                   Foreground="{StaticResource ModernNodeHeaderText}"
+                                                   FontWeight="SemiBold"
+                                                   FontSize="13"
+                                                   HorizontalAlignment="Center" />
+                                        <TextBlock Text="{Binding Definition.Description}"
+                                                   Foreground="#FFB0B0B0"
+                                                   FontWeight="Medium"
+                                                   FontSize="12"
+                                                   HorizontalAlignment="Center"
+                                                   Margin="0,2,0,0"
+                                                   TextWrapping="Wrap"
+                                                   MaxWidth="180"
+                                                   Visibility="{Binding Definition.Description, Converter={StaticResource StringToVisibilityConverter}}" />
+                                        <TextBlock Text="▶ 已折叠，双击展开"
+                                                   Foreground="#FFFFD580"
+                                                   FontSize="11"
+                                                   HorizontalAlignment="Center"
+                                                   Margin="0,2,0,0"
+                                                   Visibility="{Binding IsCollapsedEntry, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Grid Margin="4,4,4,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ItemsControl Grid.Column="0" ItemsSource="{Binding ExecutionInputs}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="{x:Type vm:ConnectorViewModel}">
+                                                <nodify:NodeInput Style="{StaticResource ExecInputStyle}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <ItemsControl Grid.Column="2" ItemsSource="{Binding ExecutionOutputs}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="{x:Type vm:ConnectorViewModel}">
+                                                <nodify:NodeOutput Style="{StaticResource ExecOutputStyle}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Grid>
+
+                                <Grid Margin="4,4,4,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ItemsControl Grid.Column="0" ItemsSource="{Binding DataInputs}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="{x:Type vm:ConnectorViewModel}">
+                                                <nodify:NodeInput Style="{StaticResource DataInputStyle}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <ItemsControl Grid.Column="2" ItemsSource="{Binding DataOutputs}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="{x:Type vm:ConnectorViewModel}">
+                                                <nodify:NodeOutput Style="{StaticResource DataOutputStyle}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsExecuting}" Value="True">
+                                <DataTrigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard RepeatBehavior="Forever">
+                                            <ThicknessAnimation
+                                                Storyboard.TargetName="NodeBorder"
+                                                Storyboard.TargetProperty="BorderThickness"
+                                                From="2" To="6" Duration="0:0:0.4"
+                                                AutoReverse="True" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.EnterActions>
+                                <DataTrigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <ThicknessAnimation
+                                                Storyboard.TargetName="NodeBorder"
+                                                Storyboard.TargetProperty="BorderThickness"
+                                                To="2" Duration="0:0:0.2" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.ExitActions>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                                <DataTrigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <ColorAnimation
+                                                Storyboard.TargetName="NodeBorder"
+                                                Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)"
+                                                To="#FF00FF00" Duration="0:0:0.2" />
+                                            <ThicknessAnimation
+                                                Storyboard.TargetName="NodeBorder"
+                                                Storyboard.TargetProperty="BorderThickness"
+                                                From="2" To="4" Duration="0:0:0.3" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.EnterActions>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding HasError}" Value="True">
+                                <DataTrigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard RepeatBehavior="Forever">
+                                            <ColorAnimation
+                                                Storyboard.TargetName="NodeBorder"
+                                                Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)"
+                                                From="#FFFF4040" To="#FFFF8888" Duration="0:0:0.3"
+                                                AutoReverse="True" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.EnterActions>
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </nodify:NodifyEditor.ItemTemplate>
+
+                <!-- ===== 连接样式 ===== -->
+                <nodify:NodifyEditor.ConnectionTemplate>
+                    <DataTemplate DataType="{x:Type vm:ConnectionViewModel}">
+                        <nodify:Connection x:Name="connection"
+                                          Source="{Binding Output.Anchor, Mode=OneWay}"
+                                          Target="{Binding Input.Anchor, Mode=OneWay}"
+                                          StrokeThickness="2" />
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding Output.PortType}" Value="Execution">
+                                <Setter TargetName="connection" Property="Stroke" 
+                                        Value="{StaticResource ExecConnectorColor}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Output.PortType}" Value="{x:Static models:NodePortType.Any}">
+                                <Setter TargetName="connection" Property="Stroke" 
+                                        Value="{StaticResource DataConnectorColor}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Output.PortType}" Value="Double">
+                                <Setter TargetName="connection" Property="Stroke" 
+                                        Value="{StaticResource DataConnectorColor}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Output.PortType}" Value="Int">
+                                <Setter TargetName="connection" Property="Stroke" 
+                                        Value="{StaticResource DataConnectorColor}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Output.PortType}" Value="String">
+                                <Setter TargetName="connection" Property="Stroke" 
+                                        Value="{StaticResource DataConnectorColor}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Output.PortType}" Value="Bool">
+                                <Setter TargetName="connection" Property="Stroke" 
+                                        Value="{StaticResource DataConnectorColor}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsHidden}" Value="True">
+                                <Setter TargetName="connection" Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </nodify:NodifyEditor.ConnectionTemplate>
+
+                <!-- ===== 拖拽中连线样式 ===== -->
+                <nodify:NodifyEditor.PendingConnectionTemplate>
+                    <DataTemplate>
+                        <nodify:PendingConnection Stroke="#FF0099FF"
+                                                  StrokeThickness="2"
+                                                  StrokeDashArray="4,2" />
+                    </DataTemplate>
+                </nodify:NodifyEditor.PendingConnectionTemplate>
+
+            </nodify:NodifyEditor>
+
+            <!-- 右下角导航小地图 -->
+            <nodify:Minimap
+                ItemsSource="{Binding Nodes}"
+                ViewportLocation="{Binding ViewportLocation, ElementName=Editor, Mode=TwoWay}"
+                ViewportSize="{Binding ViewportSize, ElementName=Editor}"
+                Zoom="Editor_OnMinimapZoom"
+                Width="200"
+                Height="150"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom"
+                Margin="0,0,12,12"
+                Background="#FF252526"
+                BorderBrush="{StaticResource ModernNodeBorder}"
+                BorderThickness="1">
+                <nodify:Minimap.ItemContainerStyle>
+                    <Style TargetType="{x:Type nodify:MinimapItem}">
+                        <Setter Property="Location" Value="{Binding Location}" />
+                        <Setter Property="Width" Value="10" />
+                        <Setter Property="Height" Value="7" />
+                    </Style>
+                </nodify:Minimap.ItemContainerStyle>
+                <nodify:Minimap.ItemTemplate>
+                    <DataTemplate>
+                        <Rectangle Fill="#FF4EC9B0" RadiusX="1" RadiusY="1" />
+                    </DataTemplate>
+                </nodify:Minimap.ItemTemplate>
+                <nodify:Minimap.ViewportStyle>
+                    <Style TargetType="Rectangle">
+                        <Setter Property="Fill" Value="#33007ACC" />
+                        <Setter Property="Stroke" Value="#FF007ACC" />
+                        <Setter Property="StrokeThickness" Value="1" />
+                    </Style>
+                </nodify:Minimap.ViewportStyle>
+            </nodify:Minimap>
+
+            <!-- 加载遮罩：打开大流程时盖住编辑区并显示进度。
+                 同时阻断鼠标操作，避免加载过程中误改未完成的图。 -->
+            <Border Background="#D0101010"
+                    Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding LoadingStatus}"
+                               Foreground="#FFE0E0E0"
+                               FontSize="14"
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,12" />
+                    <ProgressBar Width="280" Height="6"
+                                 IsIndeterminate="True"
+                                 Foreground="#FF007ACC"
+                                 Background="#FF3F3F46"
+                                 BorderThickness="0" />
+                </StackPanel>
+            </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

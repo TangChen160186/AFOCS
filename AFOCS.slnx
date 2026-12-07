@@ -1,0 +1,34 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+  </Configurations>
+  <Folder Name="/FrameWork/">
+    <Project Path="AFOCS.Framework/AFOCS.Framework.csproj" Id="7c217ad7-cab3-4a88-b07b-0c733275051d">
+      <Platform Project="x64" />
+    </Project>
+  </Folder>
+  <Folder Name="/IPC/">
+    <Project Path="AFOCS.Ipc.Channel/AFOCS.Ipc.Channel.csproj" Id="0f47be83-93b2-4016-9baf-dc1a1fbd02ab" />
+    <Project Path="AFOCS.IPC.DataLayer/AFOCS.IPC.DataLayer.csproj" Id="102265d7-0969-4a1f-abe9-c7f0c8a13d62" />
+  </Folder>
+  <Project Path="AFOCS.App/AFOCS.App.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="AFOCS.Communication/AFOCS.Communication.csproj" Id="02e6e202-31d8-4dc0-8d29-8ae3a100f36a">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="AFOCS.Devices/AFOCS.Devices.csproj" Id="5dccd00f-4730-437b-9c8a-837c05c1a33d">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="AFOCS.FlowNodeEditor/AFOCS.FlowNodeEditor.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="AFOCS.Infrastructure/AFOCS.Infrastructure.csproj" Id="dbdfe530-1c5f-4896-8c7b-c45c7e9fdba3">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="AFOCS.MesService/AFOCS.MesService.csproj" Id="62ae3db4-5c34-41b0-8a53-abfe08814bbf" />
+  <Project Path="AFOCS.VisionEditor/AFOCS.VisionEditor.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="ISPBoard/ISPBoard.vcxproj" Id="380060da-d767-479c-ab50-fef914192686" />
+</Solution>
