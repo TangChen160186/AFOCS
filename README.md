@@ -1,5 +1,6 @@
 # AFOCS
-
+登录账号：admin
+密码：123456
 ## 构建与打包
 
 - 双击 `Build-Debug.cmd` 编译 x64 Debug 版本。
